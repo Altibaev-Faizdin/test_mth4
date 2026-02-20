@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Удалить фильм — CineBoard{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6 col-lg-5">
+        <div class="auth-card text-center">
+            <div style="font-size:4rem; color:var(--cinema-accent);">🗑️</div>
+            <h2 class="fw-bold text-white mt-3">Удалить фильм?</h2>
+            <p class="text-secondary mt-2">
+                Вы действительно хотите удалить фильм<br>
+                <strong class="text-white">«{{ object.title }}»</strong>?<br>
+                Это действие нельзя отменить.
+            </p>
+
+            <form method="post" class="d-flex gap-3 justify-content-center mt-4">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger">
+                    <i class="bi bi-trash me-1"></i>Да, удалить
+                </button>
+                <a href="{% url 'movie_detail' object.pk %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-1"></i>Отмена
+                </a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

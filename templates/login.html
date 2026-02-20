@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}Вход — CineBoard{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-3">
+    <div class="col-md-6 col-lg-5">
+        <div class="auth-card">
+            <div class="text-center mb-4">
+                <div style="font-size:3.5rem;">🎬</div>
+                <h2 class="fw-bold text-white mt-2">Добро пожаловать!</h2>
+                <p class="text-secondary">Войдите в свой аккаунт CineBoard</p>
+            </div>
+
+            <form method="post">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                <div class="alert alert-danger">
+                    <i class="bi bi-exclamation-triangle me-1"></i>
+                    Неверное имя пользователя или пароль.
+                </div>
+                {% endif %}
+
+                <div class="mb-3">
+                    <label class="form-label text-secondary">
+                        <i class="bi bi-person me-1"></i>Имя пользователя
+                    </label>
+                    <input type="text"
+                           name="username"
+                           class="form-control"
+                           placeholder="Введите имя пользователя"
+                           value="{{ form.username.value|default:'' }}"
+                           autofocus>
+                </div>
+
+               
+                <div class="mb-4">
+                    <label class="form-label text-secondary">
+                        <i class="bi bi-lock me-1"></i>Пароль
+                    </label>
+                    <input type="password"
+                           name="password"
+                           class="form-control"
+                           placeholder="Введите пароль">
+                </div>
+
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-cinema">
+                        <i class="bi bi-box-arrow-in-right me-1"></i>Войти
+                    </button>
+                </div>
+            </form>
+
+            <hr style="border-color:#2a2a4a;" class="my-4">
+            <p class="text-center text-secondary mb-0">
+                Нет аккаунта?
+                <a href="{% url 'register' %}" class="text-decoration-none" style="color:var(--cinema-accent);">Зарегистрироваться</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+{% block title %}CineBoard — Каталог фильмов{% endblock %}
+
+{% block content %}
+
+
+<div class="text-center mb-5">
+    <h1 class="display-5 fw-bold text-white mb-2">
+        🎬 Добро пожаловать в <span style="color:var(--cinema-accent)">CineBoard</span>
+    </h1>
+    <p class="text-secondary fs-5">Ваш персональный каталог лучших фильмов</p>
+</div>
+
+
+<div class="row g-3 mb-4 align-items-center">
+    <div class="col-md-7">
+        <form method="get" action="" class="d-flex gap-2">
+            {% if current_genre %}
+            <input type="hidden" name="genre" value="{{ current_genre }}">
+            {% endif %}
+            <div class="search-wrapper flex-grow-1">
+                <input type="text"
+                       name="q"
+                       class="form-control"
+                       placeholder="🔍 Поиск фильмов по названию..."
+                       value="{{ search_query }}">
+            </div>
+            <button type="submit" class="btn btn-cinema">Найти</button>
+            {% if search_query %}
+            <a href="{% url 'movie_list' %}{% if current_genre %}?genre={{ current_genre }}{% endif %}" class="btn btn-outline-secondary">✕</a>
+            {% endif %}
+        </form>
+    </div>
+    <div class="col-md-5 text-md-end">
+        {% if user.is_authenticated %}
+        <a href="{% url 'movie_add' %}" class="btn btn-cinema">
+            <i class="bi bi-plus-lg me-1"></i> Добавить фильм
+        </a>
+        {% else %}
+        <a href="{% url 'login' %}" class="btn btn-outline-cinema">
+            <i class="bi bi-box-arrow-in-right me-1"></i> Войдите чтобы добавить фильм
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+
+{% if genres %}
+<div class="mb-4 d-flex flex-wrap gap-2 align-items-center">
+    <span class="text-secondary me-1"><i class="bi bi-funnel me-1"></i>Жанр:</span>
+    <a href="{% url 'movie_list' %}{% if search_query %}?q={{ search_query }}{% endif %}"
+       class="genre-badge {% if not current_genre %}active{% endif %}">
+        Все фильмы
+    </a>
+    {% for genre in genres %}
+    <a href="?genre={{ genre.slug }}{% if search_query %}&q={{ search_query }}{% endif %}"
+       class="genre-badge {% if current_genre == genre.slug %}active{% endif %}">
+        #{{ genre.name }}
+    </a>
+    {% endfor %}
+</div>
+{% endif %}
+
+
+{% if search_query or current_genre %}
+<div class="mb-3 text-secondary">
+    <i class="bi bi-info-circle me-1"></i>
+    Найдено: <strong class="text-white">{{ paginator.count }}</strong> фильм(ов)
+    {% if search_query %}по запросу <strong class="text-white">«{{ search_query }}»</strong>{% endif %}
+    {% if current_genre %}в жанре <strong style="color:var(--cinema-accent)">#{{ current_genre }}</strong>{% endif %}
+</div>
+{% endif %}
+
+
+{% if movies %}
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    {% for movie in movies %}
+    <div class="col">
+        <div class="movie-card">
+            
+            {% if movie.poster %}
+            <img src="{{ movie.poster.url }}" alt="{{ movie.title }}" class="movie-poster">
+            {% else %}
+            <div class="movie-poster-placeholder">🎬</div>
+            {% endif %}
+
+            <div class="card-body">
+                
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div class="movie-title flex-grow-1 me-2" title="{{ movie.title }}">{{ movie.title }}</div>
+                    {% if movie.avg_rating %}
+                    <div class="rating-badge flex-shrink-0">
+                        <i class="bi bi-star-fill"></i>{{ movie.avg_rating|floatformat:1 }}
+                    </div>
+                    {% else %}
+                    <div class="rating-badge no-rating flex-shrink-0">
+                        <i class="bi bi-star"></i>—
+                    </div>
+                    {% endif %}
+                </div>
+
+               
+                {% if movie.genre %}
+                <div class="mb-2">
+                    <a href="?genre={{ movie.genre.slug }}"
+                       class="genre-badge" style="font-size:0.72rem;">
+                        {{ movie.genre.name }}
+                    </a>
+                </div>
+                {% endif %}
+
+                
+                {% if movie.tags.all %}
+                <div class="mb-2 d-flex flex-wrap gap-1">
+                    {% for tag in movie.tags.all %}
+                    <span class="tag-badge">#{{ tag.name }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+              
+                <div class="text-secondary" style="font-size:0.8rem;" class="mb-2">
+                    <i class="bi bi-calendar3 me-1"></i>{{ movie.release_date|date:"d.m.Y" }}
+                    &nbsp;·&nbsp;
+                    <i class="bi bi-person me-1"></i>{{ movie.created_by|default:"—" }}
+                </div>
+
+                
+                <div class="d-flex gap-2 mt-3">
+                    <a href="{% url 'movie_detail' movie.pk %}" class="btn btn-cinema btn-sm flex-grow-1">
+                        <i class="bi bi-eye me-1"></i>Подробнее
+                    </a>
+                    {% if user.is_authenticated and user == movie.created_by or user.is_superuser %}
+                    <a href="{% url 'movie_edit' movie.pk %}" class="btn btn-outline-warning btn-sm">
+                        <i class="bi bi-pencil"></i>
+                    </a>
+                    <a href="{% url 'movie_delete' movie.pk %}" class="btn btn-outline-danger btn-sm">
+                        <i class="bi bi-trash"></i>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+
+{% if is_paginated %}
+<nav class="mt-5">
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if current_genre %}&genre={{ current_genre }}{% endif %}">
+                <i class="bi bi-chevron-left"></i>
+            </a>
+        </li>
+        {% endif %}
+
+        {% for num in paginator.page_range %}
+        {% if page_obj.number == num %}
+        <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ num }}{% if search_query %}&q={{ search_query }}{% endif %}{% if current_genre %}&genre={{ current_genre }}{% endif %}">{{ num }}</a>
+        </li>
+        {% endif %}
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if current_genre %}&genre={{ current_genre }}{% endif %}">
+                <i class="bi bi-chevron-right"></i>
+            </a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+
+{% else %}
+
+<div class="text-center py-5 mt-3">
+    <div style="font-size:5rem;">🎬</div>
+    <h3 class="text-secondary mt-3">Фильмы не найдены</h3>
+    {% if search_query %}
+    <p class="text-secondary">По запросу <strong>«{{ search_query }}»</strong> ничего не найдено</p>
+    <a href="{% url 'movie_list' %}" class="btn btn-outline-cinema mt-2">Сбросить поиск</a>
+    {% else %}
+    <p class="text-secondary">Станьте первым, кто добавит фильм!</p>
+    {% if user.is_authenticated %}
+    <a href="{% url 'movie_add' %}" class="btn btn-cinema mt-2">Добавить фильм</a>
+    {% endif %}
+    {% endif %}
+</div>
+{% endif %}
+
+{% endblock %}

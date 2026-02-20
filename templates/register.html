@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}Регистрация — CineBoard{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-3">
+    <div class="col-md-6 col-lg-5">
+        <div class="auth-card">
+            <div class="text-center mb-4">
+                <div style="font-size:3.5rem;">🎬</div>
+                <h2 class="fw-bold text-white mt-2">Регистрация</h2>
+                <p class="text-secondary">Создайте аккаунт и начните собирать коллекцию</p>
+            </div>
+
+            <form method="post">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                {% endif %}
+
+        
+                <div class="mb-3">
+                    <label class="form-label text-secondary">
+                        <i class="bi bi-person me-1"></i>Имя пользователя
+                    </label>
+                    {{ form.username }}
+                    {% if form.username.errors %}
+                    <div class="text-danger mt-1" style="font-size:0.85rem;">{{ form.username.errors }}</div>
+                    {% endif %}
+                </div>
+
+              
+                <div class="mb-3">
+                    <label class="form-label text-secondary">
+                        <i class="bi bi-envelope me-1"></i>Email
+                    </label>
+                    {{ form.email }}
+                    {% if form.email.errors %}
+                    <div class="text-danger mt-1" style="font-size:0.85rem;">{{ form.email.errors }}</div>
+                    {% endif %}
+                </div>
+
+              
+                <div class="mb-3">
+                    <label class="form-label text-secondary">
+                        <i class="bi bi-lock me-1"></i>Пароль
+                    </label>
+                    {{ form.password1 }}
+                    {% if form.password1.errors %}
+                    <div class="text-danger mt-1" style="font-size:0.85rem;">{{ form.password1.errors }}</div>
+                    {% endif %}
+                </div>
+
+               
+                <div class="mb-4">
+                    <label class="form-label text-secondary">
+                        <i class="bi bi-lock-fill me-1"></i>Подтвердите пароль
+                    </label>
+                    {{ form.password2 }}
+                    {% if form.password2.errors %}
+                    <div class="text-danger mt-1" style="font-size:0.85rem;">{{ form.password2.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-cinema">
+                        <i class="bi bi-person-plus me-1"></i>Зарегистрироваться
+                    </button>
+                </div>
+            </form>
+
+            <hr style="border-color:#2a2a4a;" class="my-4">
+            <p class="text-center text-secondary mb-0">
+                Уже есть аккаунт?
+                <a href="{% url 'login' %}" class="text-decoration-none" style="color:var(--cinema-accent);">Войти</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
